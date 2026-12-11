@@ -1,0 +1,24 @@
+/* Keep colours in sync with src/lib/tokens.ts (used by WebGL). */
+:root {
+  --ink: #0c0c0e;
+  --ink-2: #17171b;
+  --paper: #ece6da;
+  --paper-dim: #b9b3a8;
+  --accent: #ff4f1a;
+  --cool: #1f2c74;
+
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  /* Fluid type: min at 360px viewport, max at 1600px. */
+  --step--1: clamp(0.8rem, 0.77rem + 0.13vw, 0.9rem);
+  --step-0: clamp(1rem, 0.95rem + 0.22vw, 1.15rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.6rem);
+  --step-2: clamp(1.6rem, 1.35rem + 1.1vw, 2.6rem);
+  --step-3: clamp(2.4rem, 1.8rem + 2.6vw, 4.8rem);
+  --step-4: clamp(3.4rem, 2.2rem + 5.4vw, 9rem);
+  --step-5: clamp(4rem, 2rem + 9vw, 14rem);
+
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 3rem);
+  --radius: 4px;
+}
