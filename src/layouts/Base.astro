@@ -1,0 +1,55 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'A motion-first site built with Astro, GSAP and Three.js.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0c0e" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}/favicon.svg`.replace('//', '/')} type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      import { initSmoothScroll, getLenis, ScrollTrigger } from '../lib/motion/core';
+      import { initReveals } from '../lib/motion/reveal';
+      import { initCursor, initMagnetic } from '../lib/motion/pointer';
+
+      initSmoothScroll();
+      initReveals();
+      initCursor();
+      initMagnetic();
+
+      // Smooth anchor links through Lenis.
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const target = document.querySelector(a.getAttribute('href')!);
+          const lenis = getLenis();
+          if (!target || !lenis) return;
+          e.preventDefault();
+          lenis.scrollTo(target as HTMLElement, { duration: 1.6 });
+        });
+      });
+
+      // Pins and split lines depend on final layout, so recalc once fonts land.
+      document.fonts.ready.then(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      });
+    </script>
+  </body>
+</html>
