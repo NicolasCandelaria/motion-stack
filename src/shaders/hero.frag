@@ -23,7 +23,8 @@ void main() {
   float pull = smoothstep(0.55, 0.0, d);
 
   // Two layers of domain warping.
-  vec2 q = vec2(fbm(vec3(p * 1.3, t)), fbm(vec3(p * 1.3 + 5.2, t)));
+  float q0 = fbm(vec3(p * 1.3, t));
+  vec2 q = vec2(q0, q0 * 0.8 + snoise(vec3(p * 0.9 + 5.2, t)) * 0.4);
   vec2 r = vec2(
     fbm(vec3(p * 1.5 + 2.0 * q + vec2(1.7, 9.2), t * 1.4)),
     fbm(vec3(p * 1.5 + 2.0 * q + vec2(8.3, 2.8), t * 1.4))

@@ -65,7 +65,7 @@ float snoise(vec3 v) {
 float fbm(vec3 p) {
   float sum = 0.0;
   float amp = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     sum += amp * snoise(p);
     p *= 2.03;
     amp *= 0.5;
