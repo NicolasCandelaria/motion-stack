@@ -10,7 +10,7 @@ import { palette } from '../tokens';
  * ProductSpin.astro only touches `product.position/rotation` and `camera`.
  */
 export async function createProductScene(canvas: HTMLCanvasElement, container: HTMLElement) {
-  const stage = createStage({ canvas, container, maxDpr: 2 });
+  const stage = createStage({ canvas, container, maxDpr: 1.5, minDpr: 1 });
   const { renderer } = stage;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -48,9 +48,23 @@ export async function createProductScene(canvas: HTMLCanvasElement, container: H
   });
 
   const pointer = trackPointer();
+  // Render on demand: skip the frame when nothing on screen changed.
+  let lastKey = '';
+  let lastSize = '';
   stage.onFrame(() => {
     rig.rotation.x = -pointer.y * 0.12;
     rig.rotation.y = pointer.x * 0.25;
+    const key = [
+      rig.rotation.x, rig.rotation.y, rig.position.y,
+      product.position.x, product.position.y,
+      product.rotation.x, product.rotation.y, product.rotation.z,
+      camera.position.z,
+    ].map((v) => v.toFixed(4)).join();
+    // A resize clears the canvas, so size is part of "did anything change".
+    const sz = `${stage.size.width}x${stage.size.height}@${renderer.getPixelRatio()}`;
+    if (key === lastKey && sz === lastSize) return;
+    lastKey = key;
+    lastSize = sz;
     renderer.render(scene, camera);
   });
 

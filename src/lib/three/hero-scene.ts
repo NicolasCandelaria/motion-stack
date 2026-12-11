@@ -10,8 +10,17 @@ import heroFrag from '../../shaders/hero.frag?raw';
 const v3 = (hex: string) => new THREE.Vector3(...hexToRgb(hex));
 
 export function createHeroScene(canvas: HTMLCanvasElement, section: HTMLElement) {
-  // The field is soft, so a lower DPR and no MSAA cost nothing visually.
-  const stage = createStage({ canvas, container: section, maxDpr: 1.25, alpha: false, antialias: false });
+  // The field is soft and slow, so it renders under native resolution
+  // (the browser upscales it) at 30fps. Visually identical, a fraction of the cost.
+  const stage = createStage({
+    canvas,
+    container: section,
+    maxDpr: 0.75,
+    minDpr: 0.4,
+    fps: 30,
+    alpha: false,
+    antialias: false,
+  });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
