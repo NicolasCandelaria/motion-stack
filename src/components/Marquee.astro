@@ -1,0 +1,91 @@
+---
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+
+<div class="marquee" data-marquee>
+  <div class="marquee__track" data-marquee-track>
+    {[0, 1].map((copy) => (
+      <div class="marquee__group" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {items.map((item) => (
+          <span class="marquee__item">
+            {item}
+            <i class="marquee__dot" />
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    padding: 2.5rem 0;
+    border-block: 1px solid color-mix(in srgb, var(--paper) 15%, transparent);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee__group {
+    display: flex;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding-right: 0.5em;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .marquee__item:nth-child(even) {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .marquee__dot {
+    width: 0.18em;
+    height: 0.18em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion/core';
+
+  // Endless loop whose speed, direction and skew react to scroll velocity.
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-marquee-track]');
+    if (!track || prefersReducedMotion()) return;
+
+    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
+    const skew = gsap.quickTo(track, 'skewX', { duration: 0.6, ease: 'power3' });
+    let direction = 1;
+
+    ScrollTrigger.create({
+      trigger: root,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        if (Math.abs(v) > 5) direction = v > 0 ? 1 : -1;
+        const boost = gsap.utils.clamp(0, 6, Math.abs(v) / 400);
+        gsap.to(loop, { timeScale: direction * (1 + boost), duration: 0.3, overwrite: true });
+        skew(gsap.utils.clamp(-12, 12, -v / 250));
+      },
+      onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+    });
+
+    // Settle back to base speed and no skew when scrolling stops.
+    ScrollTrigger.addEventListener('scrollEnd', () => {
+      gsap.to(loop, { timeScale: direction, duration: 1.2, ease: 'power2.out', overwrite: true });
+      skew(0);
+    });
+  });
+</script>

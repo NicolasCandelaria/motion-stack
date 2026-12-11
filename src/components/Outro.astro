@@ -1,0 +1,45 @@
+---
+const year = new Date().getFullYear();
+---
+
+<section class="outro" id="contact">
+  <p class="eyebrow" data-reveal="fade">Have something that should move?</p>
+  <h2 class="outro__title" data-reveal="chars">Let's build it.</h2>
+  <div data-reveal="fade">
+    <a href="mailto:hello@example.com" class="button" data-magnetic="0.4" data-cursor="grow">
+      Start a project <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
+  <footer class="outro__foot">
+    <span>&copy; {year} Motion Stack</span>
+    <span>Astro / GSAP / Three.js</span>
+  </footer>
+</section>
+
+<style>
+  .outro {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 2.5rem;
+    padding: 8rem var(--gutter) 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .outro__title {
+    font-size: var(--step-5);
+    font-style: italic;
+  }
+  .outro__foot {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--step--1);
+    color: var(--paper-dim);
+  }
+</style>

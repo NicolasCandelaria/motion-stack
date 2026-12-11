@@ -1,0 +1,67 @@
+---
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#product', label: 'Product' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="nav" data-nav>
+  <a href="#top" class="nav__mark" data-cursor="grow">Motion<em>Stack</em></a>
+  <nav aria-label="Primary">
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href} data-cursor="grow">{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem var(--gutter);
+    mix-blend-mode: difference;
+    color: var(--paper);
+  }
+  .nav__mark {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  .nav__mark em {
+    margin-left: 0.15em;
+  }
+  ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  @media (max-width: 600px) {
+    ul {
+      gap: 1rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger } from '../lib/motion/core';
+  // Hide on scroll down, show on scroll up.
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (nav) {
+    const show = gsap.from(nav, { yPercent: -120, paused: true, duration: 0.45, ease: 'power3.out' }).progress(1);
+    ScrollTrigger.create({
+      start: 'top -120',
+      onUpdate: (self) => (self.direction === 1 ? show.reverse() : show.play()),
+    });
+  }
+</script>

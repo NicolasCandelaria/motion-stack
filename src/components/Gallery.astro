@@ -1,0 +1,213 @@
+---
+// Replace with real projects. `tone` picks the card's colour treatment.
+const projects = [
+  { title: 'Brand merch system', tag: 'Merchandise', year: '2026', tone: 'accent' },
+  { title: '3D digital showroom', tag: 'Interactive', year: '2026', tone: 'cool' },
+  { title: 'Seasonal packaging', tag: 'Packaging', year: '2025', tone: 'paper' },
+  { title: 'Event giveaway kit', tag: 'Activation', year: '2025', tone: 'ink' },
+  { title: 'Motion identity', tag: 'Brand', year: '2024', tone: 'accent' },
+];
+---
+
+<section class="work" id="work" data-work>
+  <header class="work__head">
+    <p class="eyebrow">Selected work</p>
+    <h2 class="work__title" data-reveal="lines">Things we made<br /><em>move</em> lately</h2>
+  </header>
+
+  <div class="work__viewport">
+    <ul class="work__track" data-work-track>
+      {projects.map((p, i) => (
+        <li class={`card card--${p.tone}`} data-card data-cursor="view">
+          <div class="card__media">
+            <div class="card__art" data-card-art>
+              <span class="card__index">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+          </div>
+          <div class="card__meta">
+            <h3>{p.title}</h3>
+            <span>{p.tag} / {p.year}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: 5.5rem 2rem;
+  }
+  .work__head {
+    padding: 0 var(--gutter) 2rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .work__title {
+    font-size: var(--step-4);
+  }
+  .work__title em {
+    color: var(--accent);
+  }
+  .work__viewport {
+    overflow: hidden;
+    /* Room for tilted cards and captions so they are not clipped. */
+    padding-block: 1.5rem 2.5rem;
+  }
+  .work__track {
+    display: flex;
+    gap: 2vw;
+    width: max-content;
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gutter);
+  }
+  .card {
+    /* Sized so heading and cards fit one screen while pinned. */
+    width: clamp(15rem, min(34vw, calc((100svh - 32rem) * 0.8)), 34rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .card__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  .card__art {
+    position: relative;
+    width: 130%;
+    height: 100%;
+    margin-left: -15%;
+    display: grid;
+    place-items: center;
+  }
+  .card__index {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(6rem, 14vw, 16rem);
+    line-height: 1;
+    mix-blend-mode: overlay;
+    color: var(--paper);
+    opacity: 0.85;
+  }
+  .card--accent .card__art {
+    background:
+      radial-gradient(circle at 30% 20%, #ffb08f 0, transparent 45%),
+      radial-gradient(circle at 80% 90%, #7a1500 0, transparent 50%),
+      var(--accent);
+  }
+  .card--cool .card__art {
+    background:
+      radial-gradient(circle at 70% 30%, #5d74ff 0, transparent 50%),
+      radial-gradient(circle at 20% 80%, #05081f 0, transparent 50%),
+      var(--cool);
+  }
+  .card--paper .card__art {
+    background:
+      radial-gradient(circle at 40% 30%, #fff 0, transparent 50%),
+      radial-gradient(circle at 80% 80%, #a99f8c 0, transparent 50%),
+      var(--paper);
+  }
+  .card--paper .card__index {
+    color: var(--ink);
+    mix-blend-mode: normal;
+    opacity: 0.8;
+  }
+  .card--ink .card__art {
+    background:
+      radial-gradient(circle at 50% 40%, #34343c 0, transparent 55%),
+      var(--ink-2);
+    outline: 1px solid color-mix(in srgb, var(--paper) 12%, transparent);
+    outline-offset: -1px;
+  }
+  .card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .card__meta h3 {
+    font-size: var(--step-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card__meta span {
+    font-size: var(--step--1);
+    color: var(--paper-dim);
+    white-space: nowrap;
+  }
+
+  /* Touch and reduced motion: native horizontal swipe instead of pinning. */
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    .work__viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .card {
+      scroll-snap-align: start;
+      width: 80vw;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, isTouch, prefersReducedMotion } from '../lib/motion/core';
+
+  const section = document.querySelector<HTMLElement>('[data-work]');
+  const track = document.querySelector<HTMLElement>('[data-work-track]');
+
+  if (section && track && !isTouch() && !prefersReducedMotion()) {
+    const distance = () => track.scrollWidth - window.innerWidth;
+
+    // Vertical scroll drives horizontal travel.
+    const travel = gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${distance()}`,
+        pin: section,
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // Parallax inside each card, keyed to the horizontal tween.
+    gsap.utils.toArray<HTMLElement>('[data-card]').forEach((card) => {
+      const art = card.querySelector('[data-card-art]');
+      gsap.fromTo(
+        art,
+        { xPercent: 8 },
+        {
+          xPercent: -8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            containerAnimation: travel,
+            start: 'left right',
+            end: 'right left',
+            scrub: true,
+          },
+        },
+      );
+      gsap.from(card, {
+        rotate: 4,
+        yPercent: 10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: card,
+          containerAnimation: travel,
+          start: 'left right',
+          end: 'center center',
+          scrub: true,
+        },
+      });
+    });
+  }
+</script>

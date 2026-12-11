@@ -1,0 +1,241 @@
+---
+const panels = [
+  {
+    n: '01',
+    title: 'Made to be <em>picked up</em>',
+    body: 'Real-time 3D lets people turn the product over before it exists. Every angle gets approved on screen.',
+    pos: 'left',
+  },
+  {
+    n: '02',
+    title: 'Scroll is the <em>timeline</em>',
+    body: 'One GSAP timeline drives the camera, the object and the copy. Scrub it forward and back.',
+    pos: 'right',
+  },
+  {
+    n: '03',
+    title: 'No model file, <em>no plugin</em>',
+    body: 'This can is built in code. Swap in a GLTF of any product and the choreography still works.',
+    pos: 'bottom',
+  },
+];
+---
+
+<section class="spin" id="product" data-spin>
+  <div class="spin__glow" aria-hidden="true"></div>
+  <div class="spin__stage" data-spin-stage>
+    <canvas class="spin__canvas" data-spin-canvas aria-hidden="true"></canvas>
+  </div>
+  <p class="eyebrow spin__label" data-spin-label>Product study / scroll to rotate</p>
+
+  {panels.map((p) => (
+    <article class={`spin__panel spin__panel--${p.pos}`} data-spin-panel>
+      <span class="spin__n">{p.n}</span>
+      <h2 set:html={p.title} />
+      <p>{p.body}</p>
+    </article>
+  ))}
+
+  <div class="spin__progress" aria-hidden="true"><span data-spin-progress></span></div>
+</section>
+
+<style>
+  .spin {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .spin__glow {
+    position: absolute;
+    inset: 15% 25%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 28%, transparent), transparent);
+    filter: blur(40px);
+  }
+  .spin__stage {
+    position: absolute;
+    inset: 0;
+  }
+  .spin__canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .spin__label {
+    position: absolute;
+    top: 6rem;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .spin__panel {
+    position: absolute;
+    width: min(26rem, 80vw);
+    display: grid;
+    gap: 1rem;
+  }
+  .spin__panel h2 {
+    font-size: var(--step-3);
+    text-wrap: balance;
+  }
+  .spin__panel h2 :global(em) {
+    color: var(--accent);
+  }
+  .spin__panel p {
+    color: var(--paper-dim);
+    max-width: 34ch;
+  }
+  .spin__panel--left {
+    left: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .spin__panel--right {
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .spin__panel--bottom {
+    left: 50%;
+    bottom: 4rem;
+    translate: -50% 0;
+    text-align: center;
+    justify-items: center;
+    width: min(34rem, 90vw);
+  }
+  .spin__n {
+    font-size: var(--step--1);
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .spin__progress {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 1.5rem;
+    height: 1px;
+    background: color-mix(in srgb, var(--paper) 15%, transparent);
+  }
+  .spin__progress span {
+    display: block;
+    height: 100%;
+    background: var(--paper);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @media (max-width: 800px) {
+    .spin__panel--left,
+    .spin__panel--right {
+      top: auto;
+      bottom: 3.5rem;
+      left: var(--gutter);
+      right: var(--gutter);
+      translate: none;
+      width: auto;
+    }
+  }
+
+  /* Without JS or with reduced motion, panels stack below a static can. */
+  @media (prefers-reduced-motion: reduce) {
+    .spin {
+      height: auto;
+      display: grid;
+      gap: 3rem;
+      padding: 8rem var(--gutter);
+    }
+    .spin__stage {
+      position: relative;
+      height: 60svh;
+    }
+    .spin__panel {
+      position: static;
+      translate: none;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, ease, prefersReducedMotion } from '../lib/motion/core';
+  import { createProductScene } from '../lib/three/product-scene';
+
+  const section = document.querySelector<HTMLElement>('[data-spin]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-spin-canvas]');
+  const stage = document.querySelector<HTMLElement>('[data-spin-stage]');
+
+  if (section && canvas && stage) {
+    const panels = gsap.utils.toArray<HTMLElement>('[data-spin-panel]');
+    const reduced = prefersReducedMotion();
+    if (!reduced) gsap.set(panels, { autoAlpha: 0, y: 40 });
+
+    createProductScene(canvas, stage).then(({ product, rig, camera }) => {
+      if (reduced) {
+        product.rotation.set(0.1, 0.4, 0);
+        return;
+      }
+
+      const mm = gsap.matchMedia();
+      mm.add({ wide: '(min-width: 801px)', narrow: '(max-width: 800px)' }, (ctx) => {
+        const shift = ctx.conditions?.wide ? 1.35 : 0;
+        const lift = ctx.conditions?.wide ? 0 : 0.55;
+
+        // Entry: the can drops in and settles as the section arrives.
+        // Uses `rig` so it never fights the pinned timeline over product.position.
+        gsap.fromTo(
+          rig.position,
+          { y: 2.5 },
+          {
+            y: lift,
+            ease: 'none',
+            scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: 1 },
+          },
+        );
+        gsap.fromTo(
+          product.rotation,
+          { x: 0.6 },
+          { x: 0, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: 1 } },
+        );
+
+        // Pinned choreography: 3 beats, one per panel.
+        const tl = gsap.timeline({
+          defaults: { ease: ease.move, duration: 1 },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=300%',
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+          },
+        });
+
+        // Each beat: the can moves first (0.6), then its panel fades in once
+        // the space is clear, and fades out before the next move starts.
+        tl.to(product.rotation, { y: Math.PI * 4, ease: 'none', duration: 3 }, 0)
+          // Beat 1: can slides right, panel left.
+          .to(product.position, { x: shift, duration: 0.6 }, 0)
+          .to(product.rotation, { z: -0.22, duration: 0.6 }, 0)
+          .to(panels[0], { autoAlpha: 1, y: 0, duration: 0.35, ease: ease.reveal }, 0.3)
+          .to(panels[0], { autoAlpha: 0, y: -40, duration: 0.2, ease: 'power2.in' }, 0.85)
+          // Beat 2: can crosses left, panel right.
+          .to(product.position, { x: -shift, duration: 0.6 }, 1)
+          .to(product.rotation, { z: 0.22, duration: 0.6 }, 1)
+          .to(panels[1], { autoAlpha: 1, y: 0, duration: 0.35, ease: ease.reveal }, 1.45)
+          .to(panels[1], { autoAlpha: 0, y: -40, duration: 0.2, ease: 'power2.in' }, 1.85)
+          // Beat 3: hero shot, camera pushes in.
+          .to(product.position, { x: 0, y: 0.5, duration: 0.6 }, 2)
+          .to(product.rotation, { z: 0, duration: 0.6 }, 2)
+          .to(camera.position, { z: 8.8, duration: 0.6 }, 2)
+          .to('[data-spin-label]', { autoAlpha: 0, duration: 0.3 }, 2)
+          .to(panels[2], { autoAlpha: 1, y: 0, duration: 0.35, ease: ease.reveal }, 2.4)
+          .fromTo(
+            '[data-spin-progress]',
+            { scaleX: 0 },
+            { scaleX: 1, ease: 'none', duration: 3 },
+            0,
+          );
+      });
+
+      // Pins created after load: re-sort so triggers below this one get correct offsets.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+  }
+</script>
