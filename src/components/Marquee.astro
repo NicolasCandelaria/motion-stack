@@ -66,6 +66,14 @@ const { items } = Astro.props;
 
     const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
     const skew = gsap.quickTo(track, 'skewX', { duration: 0.6, ease: 'power3' });
+    // timeScale is a method, so proxy it through an object quickTo can drive.
+    const speed = { value: 1 };
+    const setSpeed = gsap.quickTo(speed, 'value', {
+      duration: 0.3,
+      onUpdate: () => {
+        loop.timeScale(speed.value);
+      },
+    });
     let direction = 1;
 
     ScrollTrigger.create({
@@ -76,7 +84,7 @@ const { items } = Astro.props;
         const v = self.getVelocity();
         if (Math.abs(v) > 5) direction = v > 0 ? 1 : -1;
         const boost = gsap.utils.clamp(0, 6, Math.abs(v) / 400);
-        gsap.to(loop, { timeScale: direction * (1 + boost), duration: 0.3, overwrite: true });
+        setSpeed(direction * (1 + boost));
         skew(gsap.utils.clamp(-12, 12, -v / 250));
       },
       onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
@@ -84,7 +92,7 @@ const { items } = Astro.props;
 
     // Settle back to base speed and no skew when scrolling stops.
     ScrollTrigger.addEventListener('scrollEnd', () => {
-      gsap.to(loop, { timeScale: direction, duration: 1.2, ease: 'power2.out', overwrite: true });
+      setSpeed(direction);
       skew(0);
     });
   });

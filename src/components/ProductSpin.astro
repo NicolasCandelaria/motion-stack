@@ -49,8 +49,8 @@ const panels = [
   .spin__glow {
     position: absolute;
     inset: 15% 25%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 28%, transparent), transparent);
-    filter: blur(40px);
+    /* Soft falloff from the gradient itself; a blur filter here costs a repaint per frame. */
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 24%, transparent), transparent);
   }
   .spin__stage {
     position: absolute;
