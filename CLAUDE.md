@@ -61,8 +61,18 @@ Use the presets in `core.ts`. Do not invent new eases per component.
 
 ## Performance budget
 
-- Hero shader: max DPR 1.25, no MSAA. Product scenes: max DPR 2.
-- Keep fbm at 4 octaves or fewer in fullscreen shaders.
+- Fullscreen shaders: render under native resolution (maxDpr 0.75, minDpr
+  0.4), no MSAA, `fps: 30`. Soft, slow fields look identical and cost a
+  fraction.
+- Keep fbm at 3 octaves and 5 or fewer fbm calls per pixel in fullscreen
+  shaders.
+- Object scenes: maxDpr 1.5, and render on demand (skip the frame when no
+  transform, camera or size changed). See `product-scene.ts`.
+- `createStage()` adapts pixel ratio to the device on its own. Set the
+  ceiling and floor, not a fixed value.
+- No `mix-blend-mode` on large elements over a canvas, and no CSS `filter:
+  blur()` on anything inside a pinned section. Both force a repaint every
+  frame.
 - Lighthouse performance 90+ on desktop. Test on a mid-range laptop, not only
   an M-series Mac.
 
