@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import Gallery from '../components/Gallery.astro';
+import ProductSpin from '../components/ProductSpin.astro';
+import Outro from '../components/Outro.astro';
+---
+
+<Base title="Motion Stack">
+  <Nav />
+  <main>
+    <Hero />
+    <Marquee items={['Merchandise', 'Packaging', 'Motion', 'Interactive 3D', 'Brand']} />
+    <Gallery />
+    <ProductSpin />
+    <Outro />
+  </main>
+</Base>
