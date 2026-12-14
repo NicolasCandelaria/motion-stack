@@ -23,18 +23,23 @@ const panels = [
 
 <section class="spin" id="product" data-spin>
   <div class="spin__glow" aria-hidden="true"></div>
+  <p class="eyebrow spin__label" data-spin-label>
+    <span>Product study</span>
+    <span class="spin__sep" aria-hidden="true">/</span>
+    <span>Scroll to rotate</span>
+  </p>
   <div class="spin__stage" data-spin-stage>
     <canvas class="spin__canvas" data-spin-canvas aria-hidden="true"></canvas>
   </div>
-  <p class="eyebrow spin__label" data-spin-label>Product study / scroll to rotate</p>
-
-  {panels.map((p) => (
-    <article class={`spin__panel spin__panel--${p.pos}`} data-spin-panel>
-      <span class="spin__n">{p.n}</span>
-      <h2 set:html={p.title} />
-      <p>{p.body}</p>
-    </article>
-  ))}
+  <div class="spin__copy">
+    {panels.map((p) => (
+      <article class={`spin__panel spin__panel--${p.pos}`} data-spin-panel>
+        <span class="spin__n">{p.n}</span>
+        <h2 set:html={p.title} />
+        <p>{p.body}</p>
+      </article>
+    ))}
+  </div>
 
   <div class="spin__progress" aria-hidden="true"><span data-spin-progress></span></div>
 </section>
@@ -64,7 +69,20 @@ const panels = [
     position: absolute;
     top: 6rem;
     left: 50%;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.45em;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--gutter));
+    margin: 0;
     translate: -50% 0;
+    pointer-events: none;
+  }
+  /* Desktop captions are positioned against the section, not this wrapper. */
+  .spin__copy {
+    display: contents;
   }
   .spin__panel {
     position: absolute;
@@ -121,15 +139,86 @@ const panels = [
     transform-origin: left;
     transform: scaleX(0);
   }
+  /*
+    Phones: the label was centered with left:50%, so shrink-to-fit only had
+    the right half of the screen and the line broke across the can. The can
+    was also lifted to clear bottom captions, which pushed it into that label.
+    Keep label, stage and copy in separate rows so none of them share pixels.
+  */
   @media (max-width: 800px) {
-    .spin__panel--left,
-    .spin__panel--right {
+    .spin {
+      display: grid;
+      grid-template-rows: auto minmax(7.5rem, 1fr) auto;
+      padding: 4.75rem 0 2.25rem;
+    }
+    .spin__glow {
+      grid-row: 2;
+      inset: 8% 10%;
+    }
+    .spin__label {
+      position: relative;
       top: auto;
-      bottom: 3.5rem;
-      left: var(--gutter);
-      right: var(--gutter);
+      left: auto;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      width: auto;
+      max-width: none;
+      padding-inline: var(--gutter);
+      translate: none;
+    }
+    .spin__sep {
+      display: none;
+    }
+    .spin__stage {
+      position: relative;
+      inset: auto;
+      grid-row: 2;
+      min-height: 0;
+    }
+    .spin__canvas {
+      position: absolute;
+      inset: 0;
+    }
+    .spin__copy {
+      display: grid;
+      grid-row: 3;
+      margin: 0.5rem var(--gutter) 0;
+      z-index: 2;
+    }
+    .spin__panel,
+    .spin__panel--left,
+    .spin__panel--right,
+    .spin__panel--bottom {
+      grid-area: 1 / 1;
+      position: relative;
+      inset: auto;
       translate: none;
       width: auto;
+      text-align: start;
+      justify-items: start;
+      align-self: start;
+    }
+    .spin__progress {
+      bottom: 0.9rem;
+    }
+  }
+
+  @media (max-width: 800px) and (max-height: 520px) {
+    .spin {
+      padding-top: 3.25rem;
+      padding-bottom: 1.4rem;
+    }
+    .spin__panel {
+      gap: 0.45rem;
+    }
+    .spin__panel h2 {
+      font-size: var(--step-1);
+    }
+    .spin__panel p {
+      font-size: var(--step--1);
+      line-height: 1.35;
     }
   }
 
@@ -138,16 +227,52 @@ const panels = [
     .spin {
       height: auto;
       display: grid;
+      grid-template-rows: none;
       gap: 3rem;
       padding: 8rem var(--gutter);
     }
+    .spin__glow {
+      grid-row: auto;
+      inset: 15% 25%;
+    }
+    .spin__label {
+      position: static;
+      left: auto;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.45em;
+      width: auto;
+      max-width: none;
+      padding-inline: 0;
+      translate: none;
+    }
+    .spin__sep {
+      display: inline;
+    }
     .spin__stage {
       position: relative;
+      inset: auto;
+      grid-row: auto;
       height: 60svh;
     }
-    .spin__panel {
+    .spin__canvas {
       position: static;
+      height: 100%;
+    }
+    .spin__copy {
+      display: contents;
+    }
+    .spin__panel,
+    .spin__panel--left,
+    .spin__panel--right,
+    .spin__panel--bottom {
+      position: static;
+      inset: auto;
       translate: none;
+      grid-area: auto;
+      width: min(34rem, 100%);
+      text-align: start;
+      justify-items: start;
     }
   }
 </style>
@@ -174,15 +299,16 @@ const panels = [
       const mm = gsap.matchMedia();
       mm.add({ wide: '(min-width: 801px)', narrow: '(max-width: 800px)' }, (ctx) => {
         const shift = ctx.conditions?.wide ? 1.35 : 0;
-        const lift = ctx.conditions?.wide ? 0 : 0.55;
 
         // Entry: the can drops in and settles as the section arrives.
         // Uses `rig` so it never fights the pinned timeline over product.position.
+        // On a phone the stage is already inset between the label and the copy,
+        // so the can settles in the middle of that stage.
         gsap.fromTo(
           rig.position,
           { y: 2.5 },
           {
-            y: lift,
+            y: 0,
             ease: 'none',
             scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: 1 },
           },
